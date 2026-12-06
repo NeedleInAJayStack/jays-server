@@ -18,7 +18,9 @@ it defaults to MicroK8s. Do not uninstall or reset either cluster.
   `e2e7bf65-cf5c-4d9d-9e77-3006cf6039da`). Initial OpenEBS rsync completed
   in 7m28s. Ten PostgreSQL archives and five globals files are at
   `/media/jay/Backup/k3s-migration-20261206/postgres-prep` with verified SHA-256
-  hashes. The old cluster remains the source of truth until write freeze.
+  hashes. The operator also restored one backup file to a temporary directory
+  and verified bytes, numeric owner/group, mode and size. The old cluster
+  remains the source of truth until write freeze.
 - PostgreSQL 17 Keycloak and PostgreSQL 18 Rallly, Timeseries API, Waterlog,
   Harbor dumps restored in disposable, network-isolated Docker containers.
   A second rehearsal restored as the *application owner*; all 100/38/2/10/49
@@ -45,7 +47,8 @@ it defaults to MicroK8s. Do not uninstall or reset either cluster.
    MicroK8s's Flux follows `main`. Review, commit, and push the branch so the
    eventual cutover merge can be fast. Confirm origin access and that the Flux
    Git PAT is still usable. Record the intended commit SHA. Keep `main`
-   unchanged until MicroK8s has stopped.
+   unchanged until MicroK8s has stopped. The preparation branch was pushed;
+   the remote `main` SHA remained unchanged at the last check.
 2. Review the absent `/etc/rancher/k3s/config.yaml` and existing service flags,
    then, with sudo, install `scripts/k3s-migration/k3s-config.yaml` as
    `/etc/rancher/k3s/config.yaml` while k3s is stopped. Confirm k3s remains
