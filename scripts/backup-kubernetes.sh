@@ -13,7 +13,12 @@ set -euo pipefail
 source_dir=/var/openebs/local/
 destination_dir=/home/jay/backup/kubernetes/openebs
 owner=jay
-lock_file=/run/lock/backup-kubernetes.lock
+lock_file=/run/backup-kubernetes.lock
+
+if (( EUID != 0 )); then
+  printf 'Run this backup as root so volume ownership and permissions can be read\n' >&2
+  exit 1
+fi
 
 exec 9>"$lock_file"
 if ! flock -n 9; then
