@@ -7,7 +7,7 @@ metadata:
     app: syncthing
 subsets:
   - addresses:
-      - ip: 10.0.1.1
+      - ip: 192.168.4.100
     ports:
       - name: syncthing
         port: 8384

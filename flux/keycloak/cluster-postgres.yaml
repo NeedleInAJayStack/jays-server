@@ -13,6 +13,9 @@ spec:
   bootstrap:
     initdb:
       database: keycloak
+      owner: keycloak
+      secret:
+        name: postgres-app
   storage:
     size: 10Gi
 ---

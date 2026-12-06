@@ -13,6 +13,9 @@ spec:
   bootstrap:
     initdb:
       database: timeseries_api
+      owner: timeseries_api
+      secret:
+        name: postgres-app
   storage:
     size: 10Gi
 ---

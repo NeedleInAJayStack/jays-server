@@ -18,9 +18,9 @@ spec:
       containerEngine:
         engines:
           cri:
-            # Falco needs the MicroK8s socket to resolve pod and image metadata.
+            # Falco needs the k3s CRI socket to resolve pod and image metadata.
             sockets:
-              - /var/snap/microk8s/common/run/containerd.sock
+              - /run/k3s/containerd/containerd.sock
     customRules:
       custom-rules.yaml: |-
         # Fix CNPG WAL archiver false positive.

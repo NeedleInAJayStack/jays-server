@@ -13,6 +13,9 @@ spec:
   bootstrap:
     initdb:
       database: waterlog
+      owner: waterlog
+      secret:
+        name: postgres-app
   storage:
     size: 10Gi
 ---

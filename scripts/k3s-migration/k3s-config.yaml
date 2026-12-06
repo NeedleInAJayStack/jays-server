@@ -1,0 +1,6 @@
+# Install as /etc/rancher/k3s/config.yaml while k3s is stopped.
+# Confirm no conflicting flags exist in /etc/systemd/system/k3s.service.env.
+disable:
+  - traefik
+  - servicelb
+  - local-storage

@@ -1,3 +1,3 @@
 # Syncthing
 
-Currently this is a passthrough service that expects Syncthing to be running on the host machine (`10.0.1.1`) on port `8384`.
+This is a passthrough service that expects Syncthing on the host LAN address (`192.168.4.100`) on port `8384`. Confirm that the address remains stable and that pods can reach it before switching from MicroK8s.
