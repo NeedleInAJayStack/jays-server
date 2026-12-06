@@ -1,12 +1,8 @@
 This contains the FluxCD configuration for the local Kubernetes cluster.
 
-# Host access
-
-The Syncthing passthrough endpoint uses the host's LAN address `192.168.4.100` rather than MicroK8s's host-access address. Keep the LAN address stable and verify connectivity from a pod after migration.
-
 # Storage
 
-OpenEBS provisions local volumes under `/var/openebs/local/`. Existing Plex volumes refer directly to other host paths and should not be copied into the OpenEBS backup. The migration runbook is in `../scripts/k3s-migration/README.md`.
+OpenEBS provisions local volumes. Keep backups of persistent application data and check each volume's reclaim policy before changing or deleting claims.
 
 New dynamically provisioned volumes default to `Delete`. For important volumes, patch the reclaim policy to `Retain` after creation.
 
