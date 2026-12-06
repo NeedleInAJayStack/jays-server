@@ -1,10 +1,46 @@
 # MicroK8s → k3s: operator execution plan
 
-**Status: staged-manifest and isolated-DB validation passed; no live k3s cutover
-has been attempted.** This is the execution document, not an instruction to
-start the outage now. Work with the operator at each gate; the operator runs
-sudo commands. Never point an unqualified `kubectl` at the current context:
-it defaults to MicroK8s. Do not uninstall or reset either cluster.
+**Status: cutover completed; observation and deferred cleanup remain.** This
+document records the procedure and checkpoints, not an instruction to repeat
+the migration. Never point an unqualified `kubectl` at the current context:
+it may still default to MicroK8s. Do not uninstall or reset either cluster
+during the observation period.
+
+## Cutover result (2026-12-06)
+
+- MicroK8s was stopped and disabled at boot; k3s is running and enabled.
+  The operator completed the final incremental rsync to `/dev/sda1` after
+  MicroK8s stopped. The final logical dumps, volume inventory and bootstrap
+  Secrets are in `/media/jay/Backup/k3s-migration-20261206/cutover-20261206T195220Z/`.
+- All 20 reusable PVCs bound to their exact old PV names and host paths.
+  Four CNPG databases and Harbor's registry database were restored to five
+  **new** PVs; all old PostgreSQL directories were preserved. Application
+  Secret authentication, database table ownership and table counts passed.
+- The root Flux Kustomization and nested Kustomizations are Ready. All desired
+  Deployments/StatefulSets are Ready, all PVCs Bound, the Envoy Gateway is
+  Programmed, the wildcard TLS Certificate is Ready and the Metrics API is
+  Available. HTTPS and NodePort checks passed; the operator validated
+  Vaultwarden and Keycloak logins. Plex's config and three media mounts were
+  present and nonempty in its pod. Syncthing's host LAN endpoint returned 200
+  from a k3s pod. A 404 from Waterlog's `/` route is not a pod failure.
+- Three issues were corrected during cutover: Flux-managed explicit PVCs now
+  set their old immutable `volumeName`; Envoy Gateway installs only its eight
+  own CRDs because k3s manages Gateway API CRDs; and the repo's duplicate
+  metrics-server HelmRelease is **suspended**. Its failed Helm release record
+  remains. The k3s metrics-server Service selector was repaired and `kubectl
+  top nodes` works. Do not uninstall the failed release casually: its resource
+  names overlap k3s's bundled add-on.
+- The public-IP updater set the Gateway target to the public IP. External-DNS
+  initially tried a private Gateway status address and Cloudflare rejected
+  it; after the annotation was set, DNS resolved and Waterlog recovered its
+  Keycloak JWKS dependency. No MicroK8s uninstall or data deletion was done.
+
+**Deferred:** observe application behavior, check Plex media in the UI, and
+decide separately whether/how to remove the suspended metrics-server release
+without deleting k3s-managed resources. Keep both the backup and MicroK8s
+installation through the observation period. After k3s starts accepting new
+writes, rollback is no longer a simple switch: preserve those writes and
+reconcile the five newly restored databases and shared host paths first.
 
 ## Known state and validation
 
@@ -201,8 +237,11 @@ directories remain intact for rollback. If any check fails, do not start apps.
 ## Rollback and remaining uncertainty
 
 Before any writes reach k3s, stop k3s **completely** and restart the intact
-MicroK8s services if any gate fails. Restore old cluster replica/suspend
-settings from the captured state. Do not remove either cluster or delete PVs.
+MicroK8s services if any gate fails. Boot settings were switched during the
+cutover: an approved rollback would require disabling/stopping k3s and
+re-enabling/starting the MicroK8s snap, in that order. Restore old cluster
+replica/suspend settings from the captured state. Do not remove either cluster
+or delete PVs.
 After reopening traffic, writes to reused host paths and the new DBs make
 rollback a data reconciliation exercise; stop writes and preserve both sets
 before deciding. This plan has deliberately **not** tested k3s startup,

@@ -1,11 +1,10 @@
 # Single-node MicroK8s to k3s migration
 
-**Background and backup instructions, not the operator checklist.** The
-reviewed staged sequence is in [EXECUTION-PLAN.md](EXECUTION-PLAN.md). Do not
-work through this file top-to-bottom and stop MicroK8s on the strength of the
-isolated Docker restore alone. `k3s` should remain stopped and disabled until
-the maintenance window. Do not remove MicroK8s afterwards until k3s has run
-successfully for an observation period.
+**Migration completed; historical backup and preparation instructions.** The
+actual result and remaining observation tasks are in
+[EXECUTION-PLAN.md](EXECUTION-PLAN.md). k3s is now running and enabled at boot;
+MicroK8s is stopped and disabled. Do not replay these steps or remove
+MicroK8s until k3s has run successfully for an observation period.
 
 ## Workflow
 
