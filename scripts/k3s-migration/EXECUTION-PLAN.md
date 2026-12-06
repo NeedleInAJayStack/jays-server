@@ -145,11 +145,13 @@ datastore or blindly apply manifests over it.
 ## Gate 3 — restore and check the five databases
 
 From the host, with an explicit final dump directory and the fresh source
-inventory, run **only after manually inspecting these arguments**:
+inventory, run **only after manually inspecting these arguments**. A
+mode-0600 user-owned copy of the k3s kubeconfig was prepared at the path below;
+the script checks that it points to a single-node k3s cluster:
 
 ```sh
-sudo python3 scripts/k3s-migration/restore-postgres-k3s.py \
-  --kubeconfig /etc/rancher/k3s/k3s.yaml \
+python3 scripts/k3s-migration/restore-postgres-k3s.py \
+  --kubeconfig /tmp/opencode/k3s-kubeconfig-cutover \
   --backup-dir /media/jay/Backup/k3s-migration-20261206/postgres-final-UNIQUE-TIMESTAMP \
   --old-inventory /tmp/opencode/k3s-volumes-UNIQUE-TIMESTAMP/inventory.json \
   --execute
@@ -171,8 +173,15 @@ directories remain intact for rollback. If any check fails, do not start apps.
    commit; do not push secrets or generated inventories. This ensures k3s
    Flux's `GitRepository` following `main` sees the k3s settings.
 2. Apply `flux/envoy-gateway/{ociRepository,helmRelease}.yaml` after its
-   namespace exists, and wait for Gateway API CRDs and the controller. This
-   stages the controller, **not** the public Gateway/routes from the root.
+   namespace exists, and wait for the controller. k3s already manages the
+   **standard** Gateway API CRDs. Envoy Gateway v1.10.0's bundled experimental
+   Gateway API CRDs conflict with k3s's safe-upgrade admission policy: render
+   the separate `gateway-crds-helm` v1.10.0 chart with
+   `crds.gatewayAPI.enabled=false,crds.envoyGateway.enabled=true`, apply only
+   its eight Envoy-specific CRDs, and keep `crds.enabled=false` on the main
+   gateway HelmRelease. Do **not** delete k3s's safe-upgrade policy or replace
+   its provider-managed Gateway API CRDs. This stages the controller, **not**
+   the public Gateway/routes from the root.
 3. Apply generated `root-sync-suspended.yaml` (GitRepository plus root
    Kustomization with `spec.suspend: true` and SOPS decryption). Confirm Git
    source Ready at the intended main revision; confirm Kustomization remains

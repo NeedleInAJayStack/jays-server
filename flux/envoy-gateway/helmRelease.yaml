@@ -9,4 +9,7 @@ spec:
     kind: OCIRepository
     name: gateway-helm
   # https://github.com/envoyproxy/gateway/blob/main/charts/gateway-helm/values.tmpl.yaml
+  # k3s manages the Gateway API CRDs. Install Envoy Gateway CRDs separately.
   values:
+    crds:
+      enabled: false

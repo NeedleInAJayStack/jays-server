@@ -8,6 +8,8 @@ application writers may be running. Never run against MicroK8s or old DB PVs.
 import argparse
 import hashlib
 import json
+import os
+import stat
 import subprocess
 from pathlib import Path
 
@@ -46,8 +48,12 @@ def main():
     args = parser.parse_args()
     if not args.execute:
         parser.error("refusing to write without --execute")
-    if args.kubeconfig.resolve() != Path("/etc/rancher/k3s/k3s.yaml"):
-        parser.error("requires the k3s kubeconfig at /etc/rancher/k3s/k3s.yaml")
+    kubeconfig = args.kubeconfig.resolve()
+    allowed = {Path("/etc/rancher/k3s/k3s.yaml"), Path("/tmp/opencode/k3s-kubeconfig-cutover")}
+    if kubeconfig not in allowed or stat.S_IMODE(kubeconfig.stat().st_mode) != 0o600:
+        parser.error("requires the protected k3s kubeconfig (root original or mode-0600 cutover copy)")
+    if kubeconfig.name == "k3s-kubeconfig-cutover" and kubeconfig.stat().st_uid != os.getuid():
+        parser.error("cutover kubeconfig copy must be owned by the invoking user")
     root = args.backup_dir.resolve(strict=True)
     if (root / "INCOMPLETE").exists():
         parser.error("backup is incomplete")
