@@ -8,6 +8,7 @@ spec:
   accessModes:
     - ReadWriteOnce
   storageClassName: openebs-hostpath
+  volumeName: pvc-7ea17505-318d-497f-bdc6-e9f1107b4fe5
   resources:
     requests:
       storage: 1Gi

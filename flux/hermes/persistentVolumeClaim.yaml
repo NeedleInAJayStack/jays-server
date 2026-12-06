@@ -10,3 +10,4 @@ spec:
     requests:
       storage: 10Gi
   storageClassName: openebs-hostpath
+  volumeName: pvc-a2d1e5af-65bb-45fe-964b-84a4034e06bb
