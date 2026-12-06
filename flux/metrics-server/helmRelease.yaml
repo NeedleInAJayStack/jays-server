@@ -4,6 +4,8 @@ metadata:
   name: metrics-server
   namespace: kube-system
 spec:
+  # k3s provides metrics-server; do not reconcile a second release over it.
+  suspend: true
   interval: 10m
   chart:
     spec:
