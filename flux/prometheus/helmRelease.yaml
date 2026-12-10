@@ -65,6 +65,12 @@ spec:
               resources:
                 requests:
                   storage: 1Gi
+    prometheus-node-exporter:
+      tolerations:
+        - key: jays-home-theater
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
     kubeControllerManager:
       endpoints:
         - 192.168.4.100

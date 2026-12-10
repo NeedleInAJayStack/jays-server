@@ -58,3 +58,8 @@ spec:
       enabled: true
     serviceMonitor:
       create: true
+    tolerations:
+      - key: jays-home-theater
+        operator: Equal
+        value: "true"
+        effect: NoSchedule
