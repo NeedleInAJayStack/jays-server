@@ -10,7 +10,7 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: harbor
-      version: '1.19.4'
+      version: '>=1.20.0 <2.0.0'
   interval: 10m
   # See https://github.com/goharbor/harbor-helm/blob/main/values.yaml
   values:
