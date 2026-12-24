@@ -1,0 +1,13 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: substrate-crds
+  namespace: ate-system
+spec:
+  interval: 1h
+  url: oci://ghcr.io/kagent-dev/substrate/helm/substrate-crds
+  layerSelector:
+    mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
+    operation: copy
+  ref:
+    semver: '>=1.0.0 <2.0.0'

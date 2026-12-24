@@ -1,0 +1,22 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kagent
+  namespace: kagent
+spec:
+  interval: 10m
+  chartRef:
+    kind: OCIRepository
+    name: kagent
+  values:
+    config:
+      server:
+        grpcReflection: true
+    providers:
+      openAI:
+        model: openrouter/auto
+        apiKeySecretRef: openrouter
+        apiKeySecretKey: api_key
+        config:
+          baseUrl: https://openrouter.ai/api/v1
+          apiFormat: chatCompletions
