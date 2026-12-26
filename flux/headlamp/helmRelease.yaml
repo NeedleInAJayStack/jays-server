@@ -11,9 +11,11 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: headlamp
-      version: '>=0.46.0 <0.47.0'
+      version: '>=0.47.0 <0.48.0'
   values:
     clusterRoleBinding:
+      # Preserve the chart's existing binding after the 0.47 RBAC default change.
+      create: true
       clusterRoleName: cluster-admin
     resources:
       requests:
